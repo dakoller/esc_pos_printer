@@ -1,0 +1,64 @@
+{
+  "topic": "El cambio climático en el Mediterráneo",
+  "level": "A2/B1",
+  "lectura_title": "Un verano cada vez más largo",
+  "lectura_text": "En la costa mediterránea, la gente ya no habla solo del verano, sino de un verano que parece no terminar nunca. Este año, en un pequeño pueblo de pescadores, la **sequía** ha dejado los campos secos y los pozos casi vacíos. Los vecinos miran el cielo con esperanza, pero las nubes pasan de largo. Por la mañana, el aire ya entra caliente y las calles huelen a polvo. En el puerto, algunos pescadores cuentan que el mar está más caliente y que hay menos peces cerca de la orilla. En casa, todos intentan ahorrar agua: menos duchas, menos riego, menos despilfarro. Aun así, la gente no pierde el ánimo. Hablan, se ayudan y buscan ideas para adaptarse a un clima que cambia demasiado rápido.",
+  "vocabulario": [
+    {
+      "word": "sequía",
+      "translation": "die Dürre"
+    },
+    {
+      "word": "pozos",
+      "translation": "die Brunnen"
+    },
+    {
+      "word": "nubes",
+      "translation": "die Wolken"
+    },
+    {
+      "word": "polvo",
+      "translation": "der Staub"
+    },
+    {
+      "word": "pescadores",
+      "translation": "die Fischer"
+    },
+    {
+      "word": "orilla",
+      "translation": "das Ufer"
+    },
+    {
+      "word": "ahorrar",
+      "translation": "sparen"
+    },
+    {
+      "word": "riego",
+      "translation": "die Bewässerung"
+    },
+    {
+      "word": "despilfarro",
+      "translation": "die Verschwendung"
+    },
+    {
+      "word": "adaptarse",
+      "translation": "sich anpassen"
+    }
+  ],
+  "translation_title": "Ein immer längerer Sommer",
+  "translation_text": "An der Mittelmeerküste spricht man nicht mehr nur vom Sommer, sondern von einem Sommer, der nie zu enden scheint. Dieses Jahr hat in einem kleinen Fischerdorf die Dürre die Felder trocken und die Brunnen fast leer gelassen. Die Nachbarn schauen hoffnungsvoll in den Himmel, aber die Wolken ziehen einfach vorbei. Am Morgen kommt die Luft schon heiß herein und die Straßen riechen nach Staub. Im Hafen erzählen einige Fischer, dass das Meer wärmer ist und dass es in Ufernähe weniger Fische gibt. Zu Hause versucht jeder Wasser zu sparen: weniger Duschen, weniger Bewässerung, weniger Verschwendung. Trotzdem verlieren die Leute nicht den Mut. Sie reden miteinander, helfen sich und suchen nach Ideen, um sich an ein Klima anzupassen, das sich viel zu schnell verändert.",
+  "reto_main_question": "¿Cómo está cambiando la vida en el Mediterráneo por culpa del cambio climático?",
+  "reto_supporting_questions": [
+    "¿Qué problemas ves en tu ciudad o en tu pueblo cuando hace mucho calor?",
+    "¿Qué cosas podemos hacer en casa para ahorrar agua sin complicarnos mucho?",
+    "¿Crees que la gente se está adaptando bien a estos cambios o todavía no?"
+  ],
+  "reto_expressions": [
+    "En mi opinión, ...",
+    "Lo que más me llama la atención es que ...",
+    "Por un lado, ... pero por otro lado, ...",
+    "Si yo pudiera cambiar algo, ..."
+  ],
+  "edition": 7,
+  "date": "2026-12-04"
+}

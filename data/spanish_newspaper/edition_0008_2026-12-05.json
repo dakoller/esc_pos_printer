@@ -1,0 +1,56 @@
+{
+  "topic": "La costa brava: del mar a los pueblos",
+  "level": "A2/B1",
+  "lectura_title": "Calles de piedra y aguas azules",
+  "lectura_text": "Si te pierdes entre **calles** estrechas de la Costa Brava, sientes que el tiempo se detiene. Aquí, cada **pueblo** tiene su carácter propio: unos son pequeños y tranquilos, otros llenos de vida. Caminas por **callejones** empinados hasta llegar al **mar**, con sus aguas turquesas y caldas. La gente vive muy cerca de la **orilla**; los **pescadores** salen temprano para trabajar en el mar. Por las tardes, todos se reúnen en la **plaza** principal a tomar un café o una caña de cerveza. Es importante **cuidar** estos lugares, porque son nuestra herencia común. Si visitas Girona o Cadaqués, verás cómo la historia y la naturaleza conviven en armonía.",
+  "vocabulario": [
+    {
+      "word": "calles",
+      "translation": "die Straßen"
+    },
+    {
+      "word": "pueblo",
+      "translation": "das Dorf"
+    },
+    {
+      "word": "callejones",
+      "translation": "die Gassen"
+    },
+    {
+      "word": "mar",
+      "translation": "das Meer"
+    },
+    {
+      "word": "orilla",
+      "translation": "der Strand"
+    },
+    {
+      "word": "pescadores",
+      "translation": "die Fischer"
+    },
+    {
+      "word": "plaza",
+      "translation": "der Platz"
+    },
+    {
+      "word": "cuidar",
+      "translation": "pflegen"
+    }
+  ],
+  "translation_title": "Steinerne Gassen und blaues Wasser",
+  "translation_text": "Wenn du dich zwischen engen Straßen der Costa Brava verirrst, hast du das Gefühl, dass die Zeit stehen bleibt. Hier hat jedes Dorf seinen eigenen Charakter: einige sind klein und ruhig, andere voller Leben. Du gehst durch steile Gassen bis zum Meer mit seinen türkisfarbenen und warmen Gewässern. Die Leute leben sehr nahe am Strand; die Fischer gehen früh auf Arbeit aus ins Meer. Am Nachmittag versammeln sich alle auf dem Hauptplatz, um einen Kaffee oder ein Bier zu trinken. Es ist wichtig, diese Orte zu pflegen, weil sie unser gemeinsames Erbe sind. Wenn du Girona oder Cadaqués besuchst, siehst du, wie Geschichte und Natur in Harmonie koexistieren.",
+  "reto_main_question": "¿Por qué crees que es importante cuidar los pueblos costeros y no convertirlos en grandes centros turísticos masivos?",
+  "reto_supporting_questions": [
+    "¿Qué te gusta más: visitar un pueblo tranquilo o una ciudad grande?",
+    "¿Has estado alguna vez cerca del mar? ¿Cómo te sentiste?",
+    "¿Qué puedes hacer tú para ayudar a preservar los lugares históricos?"
+  ],
+  "reto_expressions": [
+    "Me parece que...",
+    "Si tuviera la oportunidad, me iría a...",
+    "Lo más bonito de este lugar es...",
+    "No se puede negar que..."
+  ],
+  "edition": 8,
+  "date": "2026-12-05"
+}

@@ -1,0 +1,44 @@
+{
+  "topic": "La Rioja: el vino y sus bodegas",
+  "level": "A2/B1",
+  "lectura_title": "Entre barricas y viñedos",
+  "lectura_text": "La Rioja huele a **viñedos**, a madera y a conversaciones tranquilas. En otoño, muchas familias y viajeros recorren sus **bodegas** para probar un vino joven o uno más **reposado**. Algunas están debajo de antiguas casas; otras parecen pequeños museos llenos de historia. Lo mejor es que allí no solo se habla de vino: también se aprende sobre el **terruño**, el clima y el trabajo de quienes cuidan cada cepa. Pasear entre las **barricas** impresiona, porque el silencio y el aroma hacen que todo vaya más despacio. Después de la visita, siempre apetece sentarse en una terraza, pedir algo para picar y comentar cuál ha sido la copa favorita. En La Rioja, el vino no es solo una bebida: es una forma de entender la vida.",
+  "vocabulario": [
+    {
+      "word": "viñedos",
+      "translation": "die Weinberge"
+    },
+    {
+      "word": "bodegas",
+      "translation": "die Weinkellereien"
+    },
+    {
+      "word": "reposado",
+      "translation": "ruhig gereift"
+    },
+    {
+      "word": "terruño",
+      "translation": "der Boden"
+    },
+    {
+      "word": "barricas",
+      "translation": "die Fässer"
+    }
+  ],
+  "translation_title": "Zwischen Fässern und Weinbergen",
+  "translation_text": "La Rioja riecht nach Weinbergen, Holz und ruhigen Gesprächen. Im Herbst ziehen viele Familien und Reisende durch ihre Weinkellereien, um einen jungen Wein oder einen stärker gereiften zu probieren. Einige liegen unter alten Häusern; andere sehen aus wie kleine Museen voller Geschichte. Das Beste ist, dass man dort nicht nur über Wein spricht: Man lernt auch etwas über den Boden, das Klima und die Arbeit der Menschen, die jede Rebe pflegen. Ein Spaziergang zwischen den Fässern beeindruckt, denn die Stille und das Aroma lassen alles langsamer werden. Nach dem Besuch setzt man sich immer gern auf eine Terrasse, bestellt etwas zum Knabbern und spricht darüber, welches Glas am besten gefallen hat. In La Rioja ist Wein nicht nur ein Getränk: Er ist eine Art, das Leben zu verstehen.",
+  "reto_main_question": "¿Qué te parece más interesante de La Rioja: el paisaje, el vino o las bodegas? ¿Por qué?",
+  "reto_supporting_questions": [
+    "¿Has visitado alguna vez una bodega o una zona de viñedos?",
+    "¿Crees que el vino forma parte importante de la cultura española? ¿Cómo?",
+    "Si fueras a La Rioja, ¿qué te gustaría hacer además de probar vino?"
+  ],
+  "reto_expressions": [
+    "Para empezar, diría que...",
+    "En mi opinión...",
+    "Lo que más me llama la atención es...",
+    "Si tuviera la oportunidad, ..."
+  ],
+  "edition": 6,
+  "date": "2026-12-03"
+}

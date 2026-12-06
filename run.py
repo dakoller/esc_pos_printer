@@ -6,13 +6,25 @@ from datetime import datetime
 import os
 from dotenv import load_dotenv, dotenv_values 
 from pprint import pprint
-from flask import Flask, redirect, request, session, url_for, jsonify
+from flask import Flask, redirect, request, session, url_for, jsonify, send_file
 from PIL import Image, ImageDraw, ImageFont
 load_dotenv()
 import json
 from datetime import date
 import random
 from ticktick.oauth2 import OAuth2        # OAuth2 Manager
+import logging
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+# Import the Spanish newspaper module
+try:
+    import learn_spanish as ls
+    logging.info('learn_spanish module loaded successfully')
+except Exception as e:
+    logging.error(f'Failed to load learn_spanish module: {e}')
+    ls = None
 from ticktick.api import TickTickClient   # Main Interface
 import datetime
 import re
@@ -50,7 +62,8 @@ def print_due_tasks(printer):
     try:
         if printer == None:
             printer = Network(printer_ip)
-            
+            printer.open()
+
         # Get due tasks from the /due_tasks endpoint
         response = requests.get('http://localhost:5001/due_tasks')
         if response.status_code != 200:
@@ -183,6 +196,7 @@ def create_print_image(content_dict):
 def print_news2():
     try:
         printer = Network(printer_ip, timeout=30)
+        printer.open()
         # Collect data
         quote_text, quote_source = get_daily_marc_aurel_quote()
         weather = get_weather_forecast()
@@ -213,28 +227,35 @@ def print_news():
         from werkzeug.serving import WSGIRequestHandler
         WSGIRequestHandler.protocol_version = "HTTP/1.1"
         
-        # Check if the printer is available
+        # Check if the printer is actually reachable (constructor doesn't connect!)
+        printer = Network(printer_ip, timeout=10)
         try:
-            printer = Network(printer_ip, timeout=30)  # Increase timeout to 30 seconds
+            printer.open()
             print("Printer connected successfully")
         except Exception as printer_error:
             print(f"Error connecting to printer: {str(printer_error)}")
-            return jsonify({"status": "error", "message": f"Failed to connect to printer: {str(printer_error)}"}), 500
+            return jsonify({"status": "error", "message": f"Failed to connect to printer at {printer_ip}: {str(printer_error)}"}), 503
         
         # Print the feed title
+        errors = []
+
         try:
             print("Printing daily basics...")
             print_daily_basics(printer=printer)
             print("Daily basics printed successfully")
         except Exception as e:
-            print(f"Error printing daily basics: {str(e)}")
+            err = f"Error printing daily basics: {str(e)}"
+            print(err)
+            errors.append(err)
         
         try:
             print("Printing daily quote...")
             print_daily_quote(printer=printer)
             print("Daily quote printed successfully")
         except Exception as e:
-            print(f"Error printing daily quote: {str(e)}")
+            err = f"Error printing daily quote: {str(e)}"
+            print(err)
+            errors.append(err)
         
         # Print due tasks
         # Due tasks printing removed as requested
@@ -244,14 +265,18 @@ def print_news():
             print_rss_feed(printer=printer, caption='Heidelberg News', rss_feed_url='https://www.rnz.de/feed/139-RL_Heidelberg_free.xml', _count=3)
             print("Heidelberg News printed successfully")
         except Exception as e:
-            print(f"Error printing Heidelberg News: {str(e)}")
+            err = f"Error printing Heidelberg News: {str(e)}"
+            print(err)
+            errors.append(err)
 
         try:
             print("Printing Tagesschau...")
             print_rss_feed(printer=printer, caption='Tagesschau', rss_feed_url='https://www.tagesschau.de/inland/index~rss2.xml', _count=3)
             print("Tagesschau printed successfully")
         except Exception as e:
-            print(f"Error printing Tagesschau: {str(e)}")
+            err = f"Error printing Tagesschau: {str(e)}"
+            print(err)
+            errors.append(err)
 
         # Print journal items
         try:
@@ -260,7 +285,18 @@ def print_news():
             print_journal_items(printer=printer)
             print("Journal items printed successfully")
         except Exception as e:
-            print(f"Error printing journal items: {str(e)}")
+            err = f"Error printing journal items: {str(e)}"
+            print(err)
+            errors.append(err)
+
+        # Close the printer connection explicitly
+        try:
+            printer.close()
+        except Exception:
+            pass
+
+        if errors:
+            return jsonify({"status": "partial", "message": "Printed with errors", "errors": errors}), 207
             
         return jsonify({"status": "success", "message": "Printed successfully!"}), 200
     except Exception as e:
@@ -281,6 +317,7 @@ def print_text():
 
     try:
         printer = Network(printer_ip)
+        printer.open()
 
         if headline:
             printer.set(double_width=True, double_height=True, align='center',bold=True)
@@ -294,6 +331,86 @@ def print_text():
         return jsonify({"status": "success", "message": "Printed successfully!"}), 200
     except Exception as e:
         return jsonify({"status": "error", "message": f"Failed to print. ({str(e)})"}), 500
+
+
+@app.route('/print_voicemail', methods=['GET'])
+def print_voicemail():
+    """Print a formatted voicemail ticket on the ESC/POS printer."""
+    try:
+        from datetime import datetime
+
+        identifier = request.args.get('identifier', '')
+        caller = request.args.get('caller', '')
+        timestamp = request.args.get('timestamp', '')
+        category = request.args.get('category', '')
+        priority = request.args.get('priority', '')
+        confidence = request.args.get('confidence', '')
+        summary = request.args.get('summary', '')
+        transcript = request.args.get('transcript', '')
+
+        printer = Network(printer_ip)
+        printer.open()
+
+        # Header: large centered title
+        printer.set(align='center', bold=True, double_height=True, double_width=True)
+        printer.text('NUTRITION DESK\n')
+        printer.set(align='center', bold=False, double_height=False, double_width=False, normal_textsize=True)
+        printer.text('Sprachnachricht\n\n')
+
+        # Separator line
+        printer.set(align='center')
+        for _ in range(32):
+            printer.text('-')
+        printer.text('\n')
+
+        # Ticket ID (bold)
+        printer.set(align='left', bold=True, double_height=False, normal_textsize=True)
+        printer.text(f'Ticket: {identifier}\n')
+        printer.set(align='left', bold=False)
+
+        # Caller info
+        printer.text(f'Anruf von: {caller}\n')
+        printer.text(f'Eingang:  {timestamp}\n')
+        printer.text(f'Kategorie: {category}\n')
+        printer.text(f'Prioritaet: {priority.upper()}\n')
+        printer.text(f'Sicherheit: {confidence}\n\n')
+
+        # Separator
+        printer.set(align='center')
+        for _ in range(32):
+            printer.text('-')
+        printer.text('\n')
+
+        # Summary (bold)
+        printer.set(align='left', bold=True, normal_textsize=True)
+        printer.text('Zusammenfassung:\n')
+        printer.set(align='left', bold=False)
+        for line in textwrap.wrap(summary, width=42):
+            printer.text(f'{line}\n')
+        printer.text('\n')
+
+        # Transcript (smaller, indented)
+        printer.set(align='left', bold=True, normal_textsize=True)
+        printer.text('Transkript:\n')
+        printer.set(align='left', bold=False)
+        for line in textwrap.wrap(transcript, width=42):
+            printer.text(f'  {line}\n')
+        printer.text('\n')
+
+        # Footer separator + cut
+        printer.set(align='center')
+        for _ in range(32):
+            printer.text('=')
+        printer.text('\n')
+        printer.set(align='center', bold=False, normal_textsize=True)
+        printer.text('Nutrition Desk Telephony\n')
+        printer.text(datetime.now().strftime('%d.%m.%Y %H:%M Uhr\n'))
+        printer.text('--- automat. Sprachnachricht ---\n\n')
+
+        printer.cut()
+        return jsonify({"status": "success", "message": f"Printed voicemail ticket {identifier}"}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "message": f"Failed to print: {str(e)}"}), 500
     
 
 def print_daily_basics(printer):
@@ -301,6 +418,7 @@ def print_daily_basics(printer):
     try:
         if printer == None:
             printer = Network(printer_ip)
+            printer.open()
 
         today = date.today()
 
@@ -644,6 +762,7 @@ def print_daily_quote(printer):
     try:
         if printer == None:
             printer= Network(printer_ip)
+            printer.open()
 
         quote_text, source = get_daily_marc_aurel_quote()
 
@@ -723,12 +842,14 @@ def print_tasks():
         # Now that all data is collected, start the printing process
         try:
             printer = Network(printer_ip, timeout=30)  # Increase timeout to 30 seconds
+            printer.open()
             print("Printer connected successfully")
         except Exception as printer_error:
             print(f"Error connecting to printer: {str(printer_error)}")
-            return jsonify({"status": "error", "message": f"Failed to connect to printer: {str(printer_error)}"}), 500
+            return jsonify({"status": "error", "message": f"Failed to connect to printer at {printer_ip}: {str(printer_error)}"}), 503
         
         # Print the date and basics
+        errors = []
         try:
             print("Printing date and basics...")
             printer.set(double_width=True, double_height=True, align='center', bold=True)
@@ -739,6 +860,7 @@ def print_tasks():
             print("Date and basics printed successfully")
         except Exception as e:
             print(f"Error printing date and basics: {str(e)}")
+            errors.append(f"Error printing date and basics: {str(e)}")
         
         # Print the tasks
         try:
@@ -852,6 +974,7 @@ def print_tasks():
             print("Tasks printed successfully")
         except Exception as e:
             print(f"Error printing tasks: {str(e)}")
+            errors.append(f"Error printing tasks: {str(e)}")
         
         # Cut the paper
         try:
@@ -860,6 +983,15 @@ def print_tasks():
             print("Paper cut successfully")
         except Exception as e:
             print(f"Error cutting paper: {str(e)}")
+            errors.append(f"Error cutting paper: {str(e)}")
+        
+        try:
+            printer.close()
+        except Exception:
+            pass
+            
+        if errors:
+            return jsonify({"status": "partial", "message": "Tasks printed with errors", "errors": errors}), 207
             
         return jsonify({"status": "success", "message": "Tasks printed successfully!"}), 200
     except Exception as e:
@@ -881,7 +1013,8 @@ def index():
             {"path": "/test_due_tasks", "method": "GET", "description": "Test endpoint for due tasks (no auth required)"},
             {"path": "/print_news", "method": "GET", "description": "Print news to the thermal printer"},
             {"path": "/print_tasks", "method": "GET", "description": "Print only tasks, date, quote and random number"},
-            {"path": "/print_text", "method": "GET", "description": "Print custom text to the thermal printer"}
+            {"path": "/print_text", "method": "GET", "description": "Print custom text to the thermal printer"},
+            {"path": "/learn-spanish", "method": "GET", "description": "«Un poco de español» daily Spanish mini-newspaper"}
         ]
     })
 
@@ -1336,7 +1469,8 @@ def print_journal_items(printer=None):
     try:
         if printer is None:
             printer = Network(printer_ip)
-        
+            printer.open()
+
         # Load questions from JSON file
         with open('morgenjournal_fragen.json', 'r', encoding='utf-8') as f:
             questions = json.load(f)
@@ -1390,6 +1524,7 @@ def print_journal():
     """
     try:
         printer = Network(printer_ip, timeout=30)
+        printer.open()
         result = print_journal_items(printer=printer)
         
         if result['status'] == 'success':
@@ -1412,6 +1547,135 @@ def print_journal():
 
 
 # Execute the print job
+# ---------------------------------------------------------------------------
+# «Un poco de español» — Daily Spanish mini-newspaper routes
+# ---------------------------------------------------------------------------
+
+@app.route('/learn-spanish', methods=['GET'])
+def learn_spanish_index():
+    """Help page for the Spanish newspaper endpoints."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    return jsonify({
+        "status": "success",
+        "message": "«Un poco de español» — Daily Spanish mini-newspaper",
+        "endpoints": [
+            {"path": "/learn-spanish", "method": "GET", "description": "This help page"},
+            {"path": "/learn-spanish/preview", "method": "GET", "description": "Generate and return a preview PNG (no printing)"},
+            {"path": "/learn-spanish/generate", "method": "GET", "description": "Generate content, render, print and archive one edition"},
+            {"path": "/learn-spanish/print", "method": "GET", "description": "Print the most recent edition"},
+            {"path": "/learn-spanish/reprint?edition=N", "method": "GET", "description": "Reprint a specific archived edition by number"},
+            {"path": "/learn-spanish/auto", "method": "GET", "description": "Automatic daily generation (skip if already printed today)"},
+            {"path": "/learn-spanish/latest", "method": "GET", "description": "Return the latest archived edition PNG"},
+            {"path": "/learn-spanish/history", "method": "GET", "description": "List all archived editions"},
+        ]
+    }), 200
+
+
+@app.route('/learn-spanish/preview', methods=['GET'])
+def learn_spanish_preview():
+    """Generate a new edition and return the PNG preview without printing."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    try:
+        content, png_path = ls.generate_preview_only()
+        return send_file(str(png_path), mimetype='image/png')
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.route('/learn-spanish/generate', methods=['GET'])
+def learn_spanish_generate():
+    """Generate, print and archive one edition."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    result = ls.generate_and_print(print_if_connected=True)
+    return jsonify(result), 200 if result['status'] == 'success' else 500
+
+
+@app.route('/learn-spanish/print', methods=['GET'])
+def learn_spanish_print_latest():
+    """Print the most recent archived edition."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    try:
+        files = sorted(ls.ARCHIVE_DIR.glob('edition_*.png'), reverse=True)
+        if not files:
+            return jsonify({"status": "error", "message": "No archived editions found"}), 404
+        png_path = files[0]
+        from PIL import Image as PILImage
+        img = PILImage.open(str(png_path)).convert('1')
+        ls.print_edition({'edition': png_path.stem}, printer=None)
+        return jsonify({"status": "success", "message": f"Printed {png_path.name}"}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.route('/learn-spanish/reprint', methods=['GET'])
+def learn_spanish_reprint():
+    """Reprint a specific archived edition by number."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    edition = request.args.get('edition')
+    if not edition:
+        return jsonify({"status": "error", "message": "Missing 'edition' parameter"}), 400
+    try:
+        result = ls.reprint_edition(int(edition))
+        return jsonify(result), 200 if result['status'] == 'success' else 404
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.route('/learn-spanish/auto', methods=['GET'])
+def learn_spanish_auto():
+    """Automatic daily generation — skips if already printed today."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    if ls.already_printed_today():
+        return jsonify({"status": "skipped", "message": "Already printed today"}), 200
+    result = ls.generate_and_print(print_if_connected=True)
+    return jsonify(result), 200 if result['status'] == 'success' else 500
+
+
+@app.route('/learn-spanish/latest', methods=['GET'])
+def learn_spanish_latest():
+    """Return the latest archived edition PNG."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    try:
+        files = sorted(ls.ARCHIVE_DIR.glob('edition_*.png'), reverse=True)
+        if not files:
+            return jsonify({"status": "error", "message": "No archived editions found"}), 404
+        return send_file(str(files[0]), mimetype='image/png')
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.route('/learn-spanish/history', methods=['GET'])
+def learn_spanish_history():
+    """List all archived editions."""
+    if ls is None:
+        return jsonify({"status": "error", "message": "learn_spanish module not loaded"}), 500
+    try:
+        editions = []
+        for f in sorted(ls.ARCHIVE_DIR.glob('edition_*.json'), reverse=True):
+            try:
+                with open(f, 'r', encoding='utf-8') as fh:
+                    data = json.load(fh)
+                    editions.append({
+                        'edition': data.get('edition'),
+                        'date': data.get('date'),
+                        'topic': data.get('topic'),
+                        'level': data.get('level'),
+                        'file': f.name,
+                    })
+            except Exception:
+                pass
+        return jsonify({"status": "success", "count": len(editions), "editions": editions}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
 if __name__ == '__main__':
     print("Starting ESC/POS Printer API...")
     print(f"TickTick client ID: {os.getenv('TICKTICK_CLIENT_ID')}")

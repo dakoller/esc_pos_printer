@@ -1,0 +1,64 @@
+{
+  "topic": "El gazpacho andaluz: sopa fría de verano",
+  "level": "A2/B1",
+  "lectura_title": "Gazpacho: el sabor del verano en un vaso",
+  "lectura_text": "En verano, cuando el calor aprieta, en muchas casas de Andalucía aparece un clásico que nunca falla: el **gazpacho**. Es una sopa fría hecha con tomate, pepino, pimiento, ajo, pan, aceite y un buen chorro de vinagre. Se bate todo y queda una crema fresca, ligera y muy sabrosa. Lo mejor es que no hace falta cocinar, así que en pocos minutos tienes una comida lista. Además, el gazpacho se toma muy frío, casi recién sacado de la nevera, y entra solo. Muchas familias lo sirven en vaso, como si fuera una bebida, o en un plato hondo con trocitos de verduras por encima. Es una receta humilde, pero tiene muchísimo sabor. En días de calor, un buen gazpacho puede salvarte la comida y el humor.",
+  "vocabulario": [
+    {
+      "word": "gazpacho",
+      "translation": "der Gazpacho"
+    },
+    {
+      "word": "sopa fría",
+      "translation": "die kalte Suppe"
+    },
+    {
+      "word": "calor",
+      "translation": "die Hitze"
+    },
+    {
+      "word": "apretar",
+      "translation": "drücken"
+    },
+    {
+      "word": "crema",
+      "translation": "die Creme"
+    },
+    {
+      "word": "fresca",
+      "translation": "frisch"
+    },
+    {
+      "word": "sabrosa",
+      "translation": "schmackhaft"
+    },
+    {
+      "word": "nevera",
+      "translation": "der Kühlschrank"
+    },
+    {
+      "word": "vaso",
+      "translation": "das Glas"
+    },
+    {
+      "word": "humor",
+      "translation": "die Laune"
+    }
+  ],
+  "translation_title": "Gazpacho: der Geschmack des Sommers in einem Glas",
+  "translation_text": "Im Sommer, wenn die Hitze drückt, taucht in vielen Häusern in Andalusien ein Klassiker auf, der nie enttäuscht: der Gazpacho. Das ist eine kalte Suppe aus Tomaten, Gurke, Paprika, Knoblauch, Brot, Öl und einem guten Schuss Essig. Alles wird gemixt, und es entsteht eine frische, leichte und sehr schmackhafte Creme. Das Beste ist, dass man nichts kochen muss, also hat man in ein paar Minuten eine fertige Mahlzeit. Außerdem trinkt man den Gazpacho sehr kalt, fast direkt aus dem Kühlschrank, und er geht fast von selbst runter. Viele Familien servieren ihn im Glas, als wäre er ein Getränk, oder in einer tiefen Schüssel mit kleinen Gemüsestückchen oben drauf. Es ist ein bescheidenes Rezept, aber es hat unglaublich viel Geschmack. An heißen Tagen kann ein guter Gazpacho dir das Mittagessen und die Laune retten.",
+  "reto_main_question": "¿Te gusta el gazpacho? ¿Cómo lo tomas tú en verano y con quién sueles compartirlo?",
+  "reto_supporting_questions": [
+    "¿Prefieres el gazpacho solo o con trocitos de verduras por encima?",
+    "¿Crees que el gazpacho es más una sopa o una bebida?",
+    "¿Qué comida fría comes tú cuando hace mucho calor?"
+  ],
+  "reto_expressions": [
+    "A mí me parece que...",
+    "En mi caso...",
+    "Lo que más me gusta es...",
+    "La verdad es que..."
+  ],
+  "edition": 5,
+  "date": "2026-12-02"
+}
