@@ -222,83 +222,15 @@ def print_news2():
 
 @app.route('/print_news', methods=['GET'])
 def print_news():
+    """Print the daily Heidelberg Daily newspaper (Design A layout).
+
+    Renders weather + news + journal as a single PIL image and prints via ESC/POS.
+    No Marcus Aurelius quotes - replaced with weather data from Open-Meteo.
+    """
     try:
-        # Increase the timeout for the request
-        from werkzeug.serving import WSGIRequestHandler
-        WSGIRequestHandler.protocol_version = "HTTP/1.1"
-        
-        # Check if the printer is actually reachable (constructor doesn't connect!)
-        printer = Network(printer_ip, timeout=10)
-        try:
-            printer.open()
-            print("Printer connected successfully")
-        except Exception as printer_error:
-            print(f"Error connecting to printer: {str(printer_error)}")
-            return jsonify({"status": "error", "message": f"Failed to connect to printer at {printer_ip}: {str(printer_error)}"}), 503
-        
-        # Print the feed title
-        errors = []
-
-        try:
-            print("Printing daily basics...")
-            print_daily_basics(printer=printer)
-            print("Daily basics printed successfully")
-        except Exception as e:
-            err = f"Error printing daily basics: {str(e)}"
-            print(err)
-            errors.append(err)
-        
-        try:
-            print("Printing daily quote...")
-            print_daily_quote(printer=printer)
-            print("Daily quote printed successfully")
-        except Exception as e:
-            err = f"Error printing daily quote: {str(e)}"
-            print(err)
-            errors.append(err)
-        
-        # Print due tasks
-        # Due tasks printing removed as requested
-
-        try:
-            print("Printing Heidelberg News...")
-            print_rss_feed(printer=printer, caption='Heidelberg News', rss_feed_url='https://www.rnz.de/feed/139-RL_Heidelberg_free.xml', _count=3)
-            print("Heidelberg News printed successfully")
-        except Exception as e:
-            err = f"Error printing Heidelberg News: {str(e)}"
-            print(err)
-            errors.append(err)
-
-        try:
-            print("Printing Tagesschau...")
-            print_rss_feed(printer=printer, caption='Tagesschau', rss_feed_url='https://www.tagesschau.de/inland/index~rss2.xml', _count=3)
-            print("Tagesschau printed successfully")
-        except Exception as e:
-            err = f"Error printing Tagesschau: {str(e)}"
-            print(err)
-            errors.append(err)
-
-        # Print journal items
-        try:
-            printer.cut()
-            print("Printing journal items...")
-            print_journal_items(printer=printer)
-            print("Journal items printed successfully")
-        except Exception as e:
-            err = f"Error printing journal items: {str(e)}"
-            print(err)
-            errors.append(err)
-
-        # Close the printer connection explicitly
-        try:
-            printer.close()
-        except Exception:
-            pass
-
-        if errors:
-            return jsonify({"status": "partial", "message": "Printed with errors", "errors": errors}), 207
-            
-        return jsonify({"status": "success", "message": "Printed successfully!"}), 200
+        from news_daily import print_newspaper
+        img, result = print_newspaper()
+        return jsonify(result), 200
     except Exception as e:
         print(f"Error in print_news: {str(e)}")
         return jsonify({"status": "error", "message": f"Failed to print: {str(e)}"}), 500
@@ -778,227 +710,19 @@ def print_daily_quote(printer):
 # New endpoint to print only tasks with date, quote, and random number
 @app.route('/print_tasks', methods=['GET'])
 def print_tasks():
+    """Print Paperclip board decisions as a checklist.
+
+    Renders as a PIL image with checkboxes for crossing off items.
+    Fetches in_progress and blocked issues from the Paperclip board.
+    """
     try:
-        # Collect all data before starting the print process
-        print("Collecting data for printing tasks...")
-        
-        # Get daily basics data (date and sunrise/sunset)
-        try:
-            today = date.today()
-            today_str = today.strftime('%A %x')
-            is_weekday = today.weekday() < 5  # Monday=0, Sunday=6
-            
-            # Get sunrise/sunset data
-            sunset_response = requests.get("https://api.sunrise-sunset.org/json?lat=49.3988&lng=8.6724&date=today&tzid=Europe/Berlin")
-            if sunset_response.status_code != 200:
-                print(f"Failed to get sunrise/sunset data: {sunset_response.status_code}")
-                sunset_data = {"sunrise": "N/A", "sunset": "N/A"}
-            else:
-                sunset_data = sunset_response.json()['results']
-            
-            print("Daily basics data collected successfully")
-        except Exception as e:
-            print(f"Error collecting daily basics data: {str(e)}")
-            return jsonify({"status": "error", "message": f"Failed to collect daily basics data: {str(e)}"}), 500
-        
-        # Get due tasks
-        try:
-            tasks_response = requests.get('http://localhost:5001/due_tasks')
-            if tasks_response.status_code != 200:
-                print(f"Failed to get due tasks: {tasks_response.status_code}")
-                tasks_data = {"tasks": [], "due_today": 0, "overdue": 0, "task_count": 0}
-            else:
-                tasks_data = tasks_response.json()
-                
-                # Filter tasks to only include overdue or due today
-                today_dt = datetime.datetime.now(datetime.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-                filtered_tasks = []
-                
-                for task in tasks_data.get('tasks', []):
-                    due_date_str = task.get('due_date')
-                    if not due_date_str:
-                        continue
-                        
-                    try:
-                        # Parse the ISO format date
-                        due_date = datetime.datetime.strptime(due_date_str, '%Y-%m-%dT%H:%M:%S.%f%z')
-                        
-                        # Include only if due today or overdue
-                        if due_date.date() <= today_dt.date():
-                            filtered_tasks.append(task)
-                    except Exception as e:
-                        print(f"Error parsing date {due_date_str}: {str(e)}")
-                
-                # Update tasks data with filtered tasks
-                tasks_data['tasks'] = filtered_tasks
-                tasks_data['task_count'] = len(filtered_tasks)
-                # due_today and overdue counts should already be correct
-                
-            print(f"Tasks data collected successfully: {tasks_data['task_count']} tasks (only overdue or due today)")
-        except Exception as e:
-            print(f"Error collecting tasks data: {str(e)}")
-            return jsonify({"status": "error", "message": f"Failed to collect tasks data: {str(e)}"}), 500
-        
-        # Now that all data is collected, start the printing process
-        try:
-            printer = Network(printer_ip, timeout=30)  # Increase timeout to 30 seconds
-            printer.open()
-            print("Printer connected successfully")
-        except Exception as printer_error:
-            print(f"Error connecting to printer: {str(printer_error)}")
-            return jsonify({"status": "error", "message": f"Failed to connect to printer at {printer_ip}: {str(printer_error)}"}), 503
-        
-        # Print the date and basics
-        errors = []
-        try:
-            print("Printing date and basics...")
-            printer.set(double_width=True, double_height=True, align='center', bold=True)
-            printer.text(f"{today_str}\n\n")
-            printer.set(double_width=False, double_height=False, align='center', bold=False, normal_textsize=True)
-            printer.text(f"{sunset_data['sunrise']} - {sunset_data['sunset']}\n\n")
-            printer.set(align='left')
-            print("Date and basics printed successfully")
-        except Exception as e:
-            print(f"Error printing date and basics: {str(e)}")
-            errors.append(f"Error printing date and basics: {str(e)}")
-        
-        # Print the tasks
-        try:
-            print("Printing tasks...")
-            tasks = tasks_data.get('tasks', [])
-            
-            if not tasks:
-                printer.text("\nNo due tasks found\n\n")
-            else:
-                # Group tasks by tags
-                import re
-                tag_groups = {}
-                
-                for task in tasks:
-                    title = task.get('title', 'No Title')
-                    description = task.get('description', '')
-                    
-                    # Get tags from TickTick task object (array of tag names)
-                    task_tags = task.get('tags', [])
-                    
-                    # Also find hashtags in title and description as fallback
-                    combined_text = f"{title} {description}"
-                    text_tags = re.findall(r'#(\w+)', combined_text)
-                    
-                    # Combine tags from both sources
-                    all_tags = task_tags + text_tags
-                    
-                    if all_tags:
-                        # Use the first tag found as the primary tag
-                        primary_tag = all_tags[0].lower()
-                        
-                        # Skip #sap tasks on weekends
-                        if primary_tag == 'sap' and not is_weekday:
-                            print(f"Skipping #sap task on weekend: {title}")
-                            continue
-                        
-                        if primary_tag not in tag_groups:
-                            tag_groups[primary_tag] = []
-                        tag_groups[primary_tag].append(task)
-                    else:
-                        # Tasks without tags go to "untagged" group
-                        if 'untagged' not in tag_groups:
-                            tag_groups['untagged'] = []
-                        tag_groups['untagged'].append(task)
-                
-                # Count tasks after filtering
-                total_tasks = sum(len(tasks) for tasks in tag_groups.values())
-                
-                if total_tasks == 0:
-                    printer.text("\nNo due tasks found\n\n")
-                else:
-                    # Print the header with due/overdue counts
-                    printer.set(align='center', bold=True, double_height=True)
-                    printer.text("Today's & Overdue Tasks\n\n")
-                    printer.set(align='left', bold=False, double_height=False, normal_textsize=True)
-                    
-                    # Print the counts
-                    due_today = tasks_data.get('due_today', 0)
-                    overdue = tasks_data.get('overdue', 0)
-                    
-                    printer.set(bold=True)
-                    printer.text(f"Overdue: {overdue}  Due Today: {due_today}  Total: {total_tasks}\n\n")
-                    printer.set(bold=False)
-                    
-                    # Sort tag groups alphabetically
-                    sorted_tags = sorted(tag_groups.keys())
-                    
-                    # Print tasks grouped by tag
-                    for tag in sorted_tags:
-                        tag_tasks = tag_groups[tag]
-                        
-                        # Print tag header
-                        printer.set(bold=True, double_width=False, double_height=False)
-                        if tag == 'untagged':
-                            printer.text(f"\n--- No Tag ---\n\n")
-                        else:
-                            printer.text(f"\n--- #{tag.upper()} ---\n\n")
-                        printer.set(bold=False)
-                        
-                        # Sort tasks within the group by due date
-                        tag_tasks.sort(key=lambda x: x['due_date'])
-                        
-                        # Print each task in the group
-                        for task in tag_tasks:
-                            title = task.get('title', 'No Title')
-                            description = task.get('description', '')
-                            due_date = task.get('due_date', '')
-                            
-                            # Format the due date
-                            try:
-                                # Parse the ISO format date
-                                dt = datetime.datetime.strptime(due_date, '%Y-%m-%dT%H:%M:%S.%f%z')
-                                # Format it in a more readable way
-                                formatted_date = dt.strftime('%a, %b %d, %Y')
-                            except:
-                                formatted_date = due_date
-                                
-                            # Print the task in the specified format
-                            printer.text("[ ] ")
-                            printer.set(bold=True)
-                            printer.text(f"{title}")
-                            printer.set(bold=False)
-                            
-                            if description:
-                                printer.text(f": {description}")
-                                
-                            printer.text(" (due ")
-                            printer.text(f"{formatted_date}")
-                            printer.text(")\n\n")
-            
-            print("Tasks printed successfully")
-        except Exception as e:
-            print(f"Error printing tasks: {str(e)}")
-            errors.append(f"Error printing tasks: {str(e)}")
-        
-        # Cut the paper
-        try:
-            print("Cutting paper...")
-            printer.cut()
-            print("Paper cut successfully")
-        except Exception as e:
-            print(f"Error cutting paper: {str(e)}")
-            errors.append(f"Error cutting paper: {str(e)}")
-        
-        try:
-            printer.close()
-        except Exception:
-            pass
-            
-        if errors:
-            return jsonify({"status": "partial", "message": "Tasks printed with errors", "errors": errors}), 207
-            
-        return jsonify({"status": "success", "message": "Tasks printed successfully!"}), 200
+        from tasks_daily import print_tasks as _print_tasks_sheet
+        img, result = _print_tasks_sheet()
+        return jsonify(result), 200
     except Exception as e:
         print(f"Error in print_tasks: {str(e)}")
         return jsonify({"status": "error", "message": f"Failed to print tasks: {str(e)}"}), 500
 
-# Simple test endpoint that doesn't require authentication
 @app.route('/')
 def index():
     return jsonify({
